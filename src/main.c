@@ -1029,16 +1029,42 @@ int main(void)
 #endif
 
     while (!g_quit) {
-        ev = (short)evnt_multi(MU_MESAG | MU_KEYBD | MU_BUTTON | MU_TIMER,
+        /* Il cronometro si chiede SOLO quando c'e' qualcosa che si muove.
+         *
+         * Chiederlo sempre, a 100 ms, costa due difetti che si vedono subito
+         * e non si spiegano guardando il codice del disegno:
+         *
+         * 1. il puntatore lampeggia fra freccia e clessidra dieci volte al
+         *    secondo. Non e' il programma a disegnarlo: e' l'AES, che mostra
+         *    l'ape affaccendata mentre l'applicazione GIRA e la freccia
+         *    mentre aspetta dentro evnt_multi(). Svegliarsi dieci volte al
+         *    secondo per non fare niente vuol dire dieci lampeggi al secondo.
+         *
+         * 2. i menu a tendina non si aprono. In TOS il menu lo gestisce
+         *    l'AES DENTRO la nostra evnt_multi(): finche' tieni premuto, il
+         *    tendone sta giu'. Ma se scade il cronometro, evnt_multi() torna
+         *    con MU_TIMER, il tendone sparisce e il programma riparte da
+         *    capo. Con 100 ms non si fa in tempo a scegliere una voce.
+         *
+         * A sequencer fermo non c'e' niente da aggiornare: niente cronometro,
+         * niente MU_TIMER, e l'AES resta padrona dello schermo. Mentre suona
+         * o registra il cronometro serve (la posizione va mostrata e la coda
+         * di registrazione va svuotata) e torna com'era: li' il puntatore
+         * lampeggia, ma la macchina sta davvero lavorando. */
+        short mask = MU_MESAG | MU_KEYBD | MU_BUTTON;
+        unsigned long attesa = 0UL;
+
+        if (g_play.state != PS_STOP) { mask |= MU_TIMER; attesa = 100UL; }
+
+        ev = (short)evnt_multi(mask,
                                2, 1, 1,
                                0, 0, 0, 0, 0,
                                0, 0, 0, 0, 0,
-                               msg, 100UL,
+                               msg, attesa,
                                &mx, &my, &mb, &ks, &key, &nc);
 
         if (ev & MU_TIMER) {
             rec_drain(&g_play, &g_song);
-            ui_info_update();
             if (g_play.state == PS_REC && g_play.rec_notes) {
                 g_play.rec_notes = 0;
                 ui_redraw();
@@ -1063,6 +1089,11 @@ int main(void)
             default: break;
             }
         }
+
+        /* Dopo ogni evento, non a tempo: ui_info_update() confronta il testo
+         * e tocca l'AES solo se e' cambiato davvero, quindi qui costa un
+         * giro di while e basta. */
+        ui_info_update();
     }
 
     /* Smontaggio. Le note si spengono PRIMA di fermare il clock, e si

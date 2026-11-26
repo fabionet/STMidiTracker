@@ -32,7 +32,7 @@ MT_SIZECHECK(mt_chk_u16, u16, 2);
 MT_SIZECHECK(mt_chk_u32, u32, 4);
 
 /* -------------------------------------------------------- configurazione */
-#define MT_VERSION      "0.9"
+#define MT_VERSION      "0.9.1"
 #define MT_PPQN         96        /* tick per quarto (classico, divisibile per 3) */
 #define MT_TRACKS       32        /* tracce (0 = master/tempo) */
 #define MT_SLOTS        8         /* slot campione WAV */

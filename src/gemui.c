@@ -257,32 +257,57 @@ void ui_redraw_msg(short *msg)
 
 /* --------------------------------------------- riga informazioni */
 
+static int uguali(const char *a, const char *b)
+{
+    while (*a && *a == *b) { a++; b++; }
+    return *a == *b;
+}
+
+/* La riga informazioni si riscrive SOLO quando cambia davvero.
+ *
+ * Non e' un'ottimizzazione: e' la differenza fra un programma usabile e uno
+ * che non si lascia aprire i menu. wind_set(WF_INFO) non scrive in un
+ * angolo di memoria nostro, chiede all'AES di ridisegnare un pezzo della
+ * cornice della finestra, e l'AES per farlo si prende lo schermo e nasconde
+ * il puntatore. Il ciclo degli eventi passa di qui a ogni colpo di
+ * MU_TIMER, dieci volte al secondo, anche a sequencer fermo e con il testo
+ * identico a prima: dieci richieste al secondo all'AES per riscrivere le
+ * stesse identiche lettere.
+ *
+ * Il risultato lo si vede: il puntatore lampeggia fra freccia e clessidra, e
+ * quando si clicca sulla barra dei menu il tendone non riesce a restare
+ * giu', perche' fra un disegno e l'altro arriva sempre un'altra richiesta
+ * di ridisegno della cornice. Confrontare prima costa una ventina di byte
+ * di stack e un giro di while; a sequencer fermo le chiamate all'AES
+ * diventano zero. */
 void ui_info_update(void)
 {
-    char t[16];
+    char t[16], b[sizeof(g_infoln)];
     u32 bar;
     u16 beat, tick;
 
     if (g_wh < 0) return;
     bar = play_bar(g_p, g_s, g_p->tick, &beat, &tick);
-    scpy(g_infoln, " ", sizeof(g_infoln));
-    scat(g_infoln, fmtpos(bar, beat, tick, t), sizeof(g_infoln));
-    scat(g_infoln, "  ", sizeof(g_infoln));
-    scat(g_infoln, fmtbpm(g_p->tempo16, t), sizeof(g_infoln));
-    scat(g_infoln, " BPM  ", sizeof(g_infoln));
-    scat(g_infoln, u2s((u32)g_s->sig_num, t, 0, ' '), sizeof(g_infoln));
-    scat(g_infoln, "/", sizeof(g_infoln));
-    scat(g_infoln, u2s((u32)g_s->sig_den, t, 0, ' '), sizeof(g_infoln));
-    scat(g_infoln, g_p->state == PS_REC ? "  REC " :
-                   (g_p->state == PS_PLAY ? "  PLAY" : "  STOP"),
-         sizeof(g_infoln));
-    scat(g_infoln, g_s->loop_on ? " LOOP" : "     ", sizeof(g_infoln));
-    scat(g_infoln, g_s->click_on ? " CLICK" : "      ", sizeof(g_infoln));
-    scat(g_infoln, "  LIBERI ", sizeof(g_infoln));
-    scat(g_infoln, u2s((pool_total() - pool_used()) * MT_BLOCK / 1024u, t, 0, ' '),
-         sizeof(g_infoln));
-    scat(g_infoln, "K", sizeof(g_infoln));
-    if (g_s->dirty) scat(g_infoln, "  *", sizeof(g_infoln));
+    scpy(b, " ", sizeof(b));
+    scat(b, fmtpos(bar, beat, tick, t), sizeof(b));
+    scat(b, "  ", sizeof(b));
+    scat(b, fmtbpm(g_p->tempo16, t), sizeof(b));
+    scat(b, " BPM  ", sizeof(b));
+    scat(b, u2s((u32)g_s->sig_num, t, 0, ' '), sizeof(b));
+    scat(b, "/", sizeof(b));
+    scat(b, u2s((u32)g_s->sig_den, t, 0, ' '), sizeof(b));
+    scat(b, g_p->state == PS_REC ? "  REC " :
+            (g_p->state == PS_PLAY ? "  PLAY" : "  STOP"), sizeof(b));
+    scat(b, g_s->loop_on ? " LOOP" : "     ", sizeof(b));
+    scat(b, g_s->click_on ? " CLICK" : "      ", sizeof(b));
+    scat(b, "  LIBERI ", sizeof(b));
+    scat(b, u2s((pool_total() - pool_used()) * MT_BLOCK / 1024u, t, 0, ' '),
+         sizeof(b));
+    scat(b, "K", sizeof(b));
+    if (g_s->dirty) scat(b, "  *", sizeof(b));
+
+    if (uguali(b, g_infoln)) return;        /* niente e' cambiato */
+    scpy(g_infoln, b, sizeof(g_infoln));
     wind_set(g_wh, WF_INFO, (short)(((long)g_infoln) >> 16),
              (short)(((long)g_infoln) & 0xFFFF), 0, 0);
 }

@@ -1,4 +1,4 @@
-MIDITRAK ST 0.9  -  sequencer MIDI multitraccia con campioni
+MIDITRAK ST 0.9.1  -  sequencer MIDI multitraccia con campioni
 =========================================================
 
 PER COMINCIARE

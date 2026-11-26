@@ -1,4 +1,4 @@
-# MIDITRAK ST 0.9
+# MIDITRAK ST 0.9.1
 
 Sequencer MIDI multitraccia con gestione di campioni WAV, scritto in C per
 **Atari ST con TOS/GEM**. Pensato per la macchina minima: un **520ST da
@@ -389,7 +389,7 @@ un po' più grande.
 
 ```
   text    data     bss    totale
- 57040     408   33020     90468
+ 57056     408   33020     90484
 ```
 
 cioè **58 KB di file** e **88 KB caricati in memoria**. I 33 KB di BSS sono
@@ -484,6 +484,56 @@ perché il video è la sua interfaccia: `make debug` compila con `-DMTDEBUG` e
 le tracce di `src/dbg.h` escono da `Cconws`, cioè dalla console del BIOS, che
 Hatari intercetta e riversa sul terminale del PC. La stessa versione misura
 quanto costano gli interrupt contando i giri del primo piano con e senza.
+
+### Trovato usandolo: il cronometro che chiudeva i menu
+
+Questo non l'ha trovato ne' il banco di prova ne' l'emulatore: l'ha trovato
+qualcuno che stava usando il programma. Il sintomo, raccontato: *«il
+puntatore sembra che rinfreschi qualcosa di continuo, e cliccando sulla
+barra dei menu il tendone non si apre»*.
+
+Misurato prima di toccare il codice: quattordici fotografie dello schermo a
+120 ms di distanza, programma fermo e brano vuoto. **Cinque immagini diverse
+su quattordici**, e confrontando i pixel cambiava un solo riquadro di 36x46
+punti: quello del puntatore, che alternava **freccia** e **clessidra** dieci
+volte al secondo.
+
+La causa stava nel ciclo degli eventi, non nel disegno:
+
+```c
+evnt_multi(MU_MESAG | MU_KEYBD | MU_BUTTON | MU_TIMER, ..., 100UL, ...)
+```
+
+Il cronometro da 100 ms era chiesto **sempre**, anche a sequencer fermo,
+quando non c'e' niente da aggiornare. Da li' nascono due difetti che sono
+lo stesso difetto visto da due lati:
+
+- **la clessidra.** Non la disegna MIDITRAK: la disegna l'AES, che mostra
+  l'ape affaccendata mentre l'applicazione *gira* e la freccia mentre
+  *aspetta* dentro `evnt_multi()`. Svegliarsi dieci volte al secondo per non
+  fare niente vuol dire dieci lampeggi al secondo.
+- **i menu che non scendono.** In TOS il menu a tendina lo gestisce l'AES
+  **dentro** la nostra `evnt_multi()`: finche' tieni premuto, il tendone sta
+  giu' perche' siamo ancora dentro quella chiamata. Se pero' scade il
+  cronometro, `evnt_multi()` torna con `MU_TIMER`, il tendone sparisce e il
+  programma riparte da capo. Con 100 ms non si fa in tempo a scegliere.
+
+Aggravante: `ui_info_update()` chiamava `wind_set(WF_INFO)` a ogni colpo di
+cronometro anche quando il testo era identico, e quella non scrive in
+memoria nostra: chiede all'AES di ridisegnare la cornice della finestra, che
+per farlo si prende lo schermo e nasconde il puntatore.
+
+Rimedio, in due punti: `MU_TIMER` si chiede solo mentre si suona o si
+registra (dove serve davvero: la posizione va mostrata e la coda di
+registrazione va svuotata), e la riga informazioni si riscrive solo quando
+cambia, confrontando prima. Stessa misura di prima, dopo: **quattordici
+immagini su quattordici identiche.**
+
+Quello che **non** e' stato verificato in automatico e' che il menu adesso si
+apra: `xdotool` non riesce a mandare tasti ne' movimenti del mouse dentro
+Hatari, e il canale di comando dell'emulatore accetta solo tasti. Il
+meccanismo e' chiaro e il lampeggio e' misurato; il clic sul menu lo deve
+provare una persona.
 
 ### Verificato: la demo suona davvero, e si sente
 
