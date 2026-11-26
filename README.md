@@ -20,10 +20,12 @@ apre negli emulatori e si riversa con `dd` su un dischetto vero. Il programma
 è stato avviato **da quel dischetto, protetto in scrittura**, su un ST
 emulato da 512 KB senza disco rigido (§5).
 
-C'è anche una **guida d'uso illustrata** in `guida/index.html` (e in PDF fra
-gli allegati della release): come collegare tastiera MIDI, espansore e
-campionatore, che cosa dice ogni colonna dello schermo, tutti i tasti, e che
-cosa fare quando non si sente niente.
+C'è anche una **guida d'uso illustrata**:
+<https://fabionet.github.io/STMidiTracker/> (il sorgente è
+`guida/index.html`, e c'è un PDF da stampare fra gli allegati della
+release). Come collegare tastiera MIDI, espansore e campionatore, che cosa
+dice ogni colonna dello schermo, tutti i tasti, e che cosa fare quando non
+si sente niente.
 
 ---
 
@@ -1122,6 +1124,7 @@ iniziale. Alla fine il silenzio in testa e in coda viene tagliato con una
 | `tools/mkfloppy.py` | 300 | **costruisce il dischetto**: FAT12, settore di avvio Atari, `.ST` e `.MSA` |
 | `disco/LEGGIMI.TXT` | 53 | il leggimi che sta sul dischetto, ASCII a 7 bit e CR+LF |
 | `guida/index.html` | — | la guida d'uso illustrata, con lo schema dei collegamenti |
+| `index.html` | — | la radice del sito: manda a `guida/` |
 
 ---
 
