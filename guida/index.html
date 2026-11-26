@@ -1,0 +1,763 @@
+<title>Guida a MIDITRAK ST</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* Impaginazione: colonna unica di testo stretta, con le figure e le tabelle
+   che escono nel margine quando servono. Carta e inchiostro di un manuale
+   dell'epoca: fondo chiaro appena caldo, nero vero, un solo rosso. */
+:root{
+  --carta:#F6F4EF; --foglio:#FFFFFF; --inchiostro:#17150F; --tenue:#60594C;
+  --linea:#DED8CB; --rosso:#BE3A24; --tinta:#EEE9DD; --ombra:rgba(23,21,15,.07);
+  --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --titoli:'Archivo','IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --carta:#15140F; --foglio:#1D1B15; --inchiostro:#EDE9DF; --tenue:#A39B8A;
+  --linea:#332F26; --rosso:#E86B52; --tinta:#232016; --ombra:rgba(0,0,0,.35);
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --carta:#15140F; --foglio:#1D1B15; --inchiostro:#EDE9DF; --tenue:#A39B8A;
+  --linea:#332F26; --rosso:#E86B52; --tinta:#232016; --ombra:rgba(0,0,0,.35);
+  color-scheme:dark;}
+
+body{background:var(--carta);color:var(--inchiostro);font-family:var(--sans);
+  font-size:17px;line-height:1.65;margin:0}
+.col{max-width:46rem;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 4rem}
+h1,h2,h3{font-family:var(--titoli);text-wrap:balance;margin:0}
+h1{font-size:2.6rem;font-weight:700;letter-spacing:-.02em;line-height:1.08}
+h2{font-size:1.5rem;font-weight:600;letter-spacing:-.01em;margin-block:3.2rem .9rem}
+h3{font-size:1.08rem;font-weight:600;margin-block:1.8rem .4rem}
+p,ul,ol{margin-block:0 1rem}
+ul,ol{padding-left:1.3rem}
+li{margin-block:.3rem}
+a{color:var(--rosso)}
+code,kbd{font-family:var(--mono);font-size:.88em}
+kbd{display:inline-block;border:1px solid var(--linea);border-bottom-width:2px;
+  border-radius:4px;padding:.05em .42em;background:var(--foglio);
+  font-weight:500;white-space:nowrap}
+.occhiello{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--rosso);margin:0 0 .5rem}
+.sommario{font-size:1.18rem;color:var(--tenue);margin-block:1rem 0;max-width:34rem}
+
+/* testata */
+.testa{background:var(--tinta);border-bottom:1px solid var(--linea);
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));
+  padding-top:calc(env(safe-area-inset-top,0px) + 3rem);padding-bottom:3rem}
+.testa .col{padding-block:0}
+.chip{display:inline-flex;gap:.5rem;flex-wrap:wrap;margin-top:1.4rem}
+.chip span{font-family:var(--mono);font-size:.74rem;border:1px solid var(--linea);
+  border-radius:999px;padding:.2em .7em;color:var(--tenue);background:var(--foglio)}
+
+/* indice */
+.indice{border:1px solid var(--linea);background:var(--foglio);border-radius:10px;
+  padding:1.1rem 1.3rem;margin-block:2.4rem 0;box-shadow:0 1px 2px var(--ombra)}
+.indice ol{margin:0;padding-left:1.2rem;columns:2;column-gap:2rem}
+.indice li{margin-block:.15rem}
+.indice a{text-decoration:none;color:var(--inchiostro)}
+.indice a:hover{color:var(--rosso)}
+@media (max-width:30rem){.indice ol{columns:1}}
+
+/* numerazione dei capitoli: e' un manuale, i capitoli hanno un numero */
+h2{display:flex;gap:.7rem;align-items:baseline}
+h2 .n{font-family:var(--mono);font-size:.8rem;color:var(--rosso);
+  font-weight:500;flex:none;padding-top:.15em}
+
+/* tabelle */
+table{width:100%;border-collapse:collapse;font-size:.93rem;margin-block:.4rem 1.2rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--linea);
+  vertical-align:top}
+th{font-family:var(--titoli);font-weight:600;font-size:.82rem;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--tenue)}
+td:first-child{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.scorre{overflow-x:auto}
+
+/* figure */
+figure{margin:1.6rem 0}
+figure img{display:block;width:100%;border:1px solid var(--linea);border-radius:6px;
+  image-rendering:pixelated;background:#fff}
+figcaption{font-size:.86rem;color:var(--tenue);margin-top:.5rem}
+.schema{background:var(--foglio);border:1px solid var(--linea);border-radius:10px;
+  padding:1rem;box-shadow:0 1px 2px var(--ombra)}
+.schema svg{display:block;min-width:620px}
+
+/* riquadri */
+.nota{border-left:3px solid var(--rosso);background:var(--tinta);
+  border-radius:0;padding:.9rem 1.1rem;margin-block:1.2rem}
+.nota p:last-child{margin-bottom:0}
+.nota strong{font-family:var(--titoli)}
+
+/* passi numerati */
+ol.passi{counter-reset:p;list-style:none;padding-left:0}
+ol.passi li{counter-increment:p;position:relative;padding-left:2.2rem;
+  margin-block:.7rem}
+ol.passi li::before{content:counter(p);position:absolute;left:0;top:.1em;
+  font-family:var(--mono);font-size:.78rem;color:var(--rosso);
+  border:1px solid var(--linea);border-radius:999px;width:1.5rem;height:1.5rem;
+  display:grid;place-items:center;background:var(--foglio)}
+
+.piede{border-top:1px solid var(--linea);margin-top:3.5rem;padding-top:1.2rem;
+  font-size:.88rem;color:var(--tenue)}
+
+/* svg dello schema: i colori vengono dai token, cosi' seguono il tema */
+.sv-box{fill:var(--foglio);stroke:var(--linea);stroke-width:1}
+.sv-st{fill:var(--tinta);stroke:var(--rosso);stroke-width:1.5}
+.sv-t{fill:var(--inchiostro);font-family:var(--titoli);font-size:14px;font-weight:600}
+.sv-s{fill:var(--tenue);font-family:var(--sans);font-size:12px}
+.sv-p{fill:var(--rosso);font-family:var(--mono);font-size:10.5px}
+.sv-l{stroke:var(--tenue);stroke-width:1.5;fill:none}
+
+/* ------------------------------------------------------------ sulla carta
+   Questa guida si stampa e si distribuisce anche in PDF. Sullo schermo il
+   tema scuro ha senso; su carta no: il fondo nero divora il toner e le
+   ombre morbide diventano macchie grigie. Qui si torna ai colori chiari
+   qualunque sia il tema del lettore, e si impedisce alle figure, alle
+   tabelle e ai riquadri di spezzarsi a meta' pagina, che in un manuale di
+   istruzioni e' il difetto che da' piu' fastidio. */
+@media print{
+  @page{size:A4;margin:18mm 15mm}
+  :root,:root[data-theme="dark"],:root:not([data-theme="light"]){
+    --carta:#FFFFFF;--foglio:#FFFFFF;--inchiostro:#000000;--tenue:#4A4638;
+    --linea:#B9B3A6;--rosso:#8E2A17;--tinta:#F1EEE7;--ombra:transparent;
+    color-scheme:light}
+  body{background:#fff;font-size:10.5pt;line-height:1.5}
+  .col{max-width:none;padding:0}
+  .scorre{overflow:visible}
+  h1,h2,h3{break-after:avoid}
+  h2{break-before:page}
+  .testa h1,.sommario h2,h2:first-of-type{break-before:auto}
+  figure,table,pre,.nota,.passi,.indice,.sommario,.schema{break-inside:avoid}
+  tr,li{break-inside:avoid}
+  img,svg{max-width:100%}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+
+<header class="testa">
+  <div class="col">
+    <p class="occhiello">Manuale d'uso</p>
+    <h1>MIDITRAK&nbsp;ST</h1>
+    <p class="sommario">Sequencer MIDI multitraccia con campioni, per Atari ST,
+      STE e Falcon. Un solo file da 58&nbsp;KB, nessun file di risorse, e gira
+      su un 520ST da 512&nbsp;KB.</p>
+    <div class="chip">
+      <span>versione 0.9</span><span>TOS 1.00 o successivo</span>
+      <span>512 KB</span><span>32 tracce</span><span>8 slot campione</span>
+    </div>
+  </div>
+</header>
+
+<main class="col">
+
+<nav class="indice" aria-label="Indice">
+  <ol>
+    <li><a href="#serve">Che cosa serve</a></li>
+    <li><a href="#collegamenti">I collegamenti</a></li>
+    <li><a href="#avvio">Il primo avvio</a></li>
+    <li><a href="#demo">La demo: premi D</a></li>
+    <li><a href="#schermo">Lo schermo</a></li>
+    <li><a href="#viste">Le due viste</a></li>
+    <li><a href="#tasti">I tasti</a></li>
+    <li><a href="#registrare">Registrare dalla tastiera</a></li>
+    <li><a href="#campioni">I campioni</a></li>
+    <li><a href="#audio">Registrare l'audio</a></li>
+    <li><a href="#file">I file</a></li>
+    <li><a href="#guai">Se qualcosa non va</a></li>
+    <li><a href="#costi">Quanto costa alla macchina</a></li>
+  </ol>
+</nav>
+
+<h2 id="serve"><span class="n">01</span>Che cosa serve</h2>
+
+<div class="scorre"><table>
+  <tr><th>Voce</th><th>Minimo</th><th>Note</th></tr>
+  <tr><td>Macchina</td><td>Atari 520ST</td>
+      <td>Va anche su STF, STE, Mega STE e Falcon in modo compatibile</td></tr>
+  <tr><td>Memoria</td><td>512 KB</td>
+      <td>Ne servono almeno 48 KB liberi; su un 520ST ne restano circa 290</td></tr>
+  <tr><td>TOS</td><td>1.00</td><td>Funziona anche con EmuTOS</td></tr>
+  <tr><td>Schermo</td><td>640 punti di larghezza</td>
+      <td>Media o alta risoluzione. In bassa il programma avvisa e parte lo
+          stesso, ma la griglia non ci sta</td></tr>
+  <tr><td>MIDI</td><td>le porte di serie</td>
+      <td>MIDI IN e MIDI OUT ci sono su tutti gli ST</td></tr>
+  <tr><td>Disco</td><td>un floppy</td><td>Il programma è un file solo</td></tr>
+  <tr><td>Campionatore</td><td>facoltativo</td>
+      <td>Serve per registrare l'audio su ST e STE. Sul Falcon no: l'ingresso
+          ce l'ha già. Vedi il capitolo 9</td></tr>
+</table></div>
+
+<h2 id="collegamenti"><span class="n">02</span>I collegamenti</h2>
+
+<p>Il MIDI non è un collegamento fra pari: è un filo che va in una direzione
+sola. Ogni cavo parte da un <strong>OUT</strong> e arriva in un
+<strong>IN</strong>, mai OUT con OUT. I connettori sono DIN a 5 poli, uguali
+da ogni lato, quindi è facilissimo sbagliare verso senza accorgersene.</p>
+
+<figure>
+<div class="schema scorre">
+<svg viewBox="0 0 920 580" role="img" width="100%">
+  <title>Schema dei collegamenti di MIDITRAK ST</title>
+  <desc>Al centro l'Atari ST. Dall'alto arriva la tastiera MIDI, che collega il
+  proprio MIDI OUT al MIDI IN del computer. In basso l'espansore, il cui MIDI IN
+  riceve dal MIDI OUT del computer. A destra il campionatore sulla porta
+  cartuccia e l'amplificatore sull'uscita audio. A sinistra il monitor e il
+  disco.</desc>
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6"
+            markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke"
+            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect class="sv-box" x="300" y="40" width="320" height="82" rx="8"/>
+  <text class="sv-t" x="460" y="68" text-anchor="middle">Tastiera MIDI</text>
+  <text class="sv-s" x="460" y="88" text-anchor="middle">quella che suoni tu</text>
+  <text class="sv-p" x="460" y="110" text-anchor="middle">MIDI OUT</text>
+
+  <rect class="sv-st" x="300" y="210" width="320" height="170" rx="10"/>
+  <text class="sv-p" x="460" y="232" text-anchor="middle">MIDI IN</text>
+  <text class="sv-t" x="460" y="292" text-anchor="middle">Atari ST / STE / Falcon</text>
+  <text class="sv-s" x="460" y="312" text-anchor="middle">qui gira MIDITRAK</text>
+  <text class="sv-p" x="460" y="366" text-anchor="middle">MIDI OUT</text>
+  <text class="sv-p" x="610" y="248" text-anchor="end">CARTUCCIA</text>
+  <text class="sv-p" x="610" y="346" text-anchor="end">USCITA AUDIO</text>
+  <text class="sv-p" x="310" y="248" text-anchor="start">MONITOR</text>
+  <text class="sv-p" x="310" y="346" text-anchor="start">FLOPPY</text>
+
+  <rect class="sv-box" x="300" y="468" width="320" height="82" rx="8"/>
+  <text class="sv-p" x="460" y="490" text-anchor="middle">MIDI IN</text>
+  <text class="sv-t" x="460" y="516" text-anchor="middle">Espansore o modulo sonoro</text>
+  <text class="sv-s" x="460" y="536" text-anchor="middle">quello che suona davvero</text>
+
+  <rect class="sv-box" x="690" y="200" width="200" height="72" rx="8"/>
+  <text class="sv-t" x="790" y="228" text-anchor="middle">Campionatore</text>
+  <text class="sv-s" x="790" y="248" text-anchor="middle">8 bit, a cartuccia</text>
+
+  <rect class="sv-box" x="690" y="306" width="200" height="72" rx="8"/>
+  <text class="sv-t" x="790" y="334" text-anchor="middle">Amplificatore</text>
+  <text class="sv-s" x="790" y="354" text-anchor="middle">o cuffie</text>
+
+  <rect class="sv-box" x="30" y="200" width="200" height="72" rx="8"/>
+  <text class="sv-t" x="130" y="228" text-anchor="middle">Monitor</text>
+  <text class="sv-s" x="130" y="248" text-anchor="middle">almeno 640 punti</text>
+
+  <rect class="sv-box" x="30" y="306" width="200" height="72" rx="8"/>
+  <text class="sv-t" x="130" y="334" text-anchor="middle">Floppy o hard disk</text>
+  <text class="sv-s" x="130" y="354" text-anchor="middle">le canzoni e i WAV</text>
+
+  <line class="sv-l" x1="460" y1="124" x2="460" y2="206" marker-end="url(#pf)"/>
+  <line class="sv-l" x1="460" y1="382" x2="460" y2="464" marker-end="url(#pf)"/>
+  <line class="sv-l" x1="622" y1="236" x2="686" y2="236" marker-end="url(#pf)"/>
+  <line class="sv-l" x1="622" y1="342" x2="686" y2="342" marker-end="url(#pf)"/>
+  <line class="sv-l" x1="298" y1="236" x2="234" y2="236" marker-end="url(#pf)"/>
+  <line class="sv-l" x1="298" y1="342" x2="234" y2="342" marker-end="url(#pf)"/>
+</svg>
+</div>
+<figcaption>Le frecce sono il verso del segnale, non quello del cavo: un cavo
+MIDI si può infilare al contrario e non succede niente, semplicemente non
+suona.</figcaption>
+</figure>
+
+<h3>I due cavi che contano</h3>
+<ol class="passi">
+  <li><strong>MIDI OUT della tastiera → MIDI IN dell'Atari.</strong> È il cavo
+    con cui registri: quello che suoni entra nel computer.</li>
+  <li><strong>MIDI OUT dell'Atari → MIDI IN dell'espansore.</strong> È il cavo
+    con cui ascolti: quello che il sequencer manda esce verso lo strumento che
+    produce il suono.</li>
+</ol>
+
+<p>Se la tua tastiera è anche il generatore di suono — cioè suona da sé, non è
+una master keyboard muta — i due cavi vanno comunque messi tutti e due, uno per
+verso, fra la tastiera e l'Atari. Non basta quello di ingresso.</p>
+
+<div class="nota">
+<p><strong>Local Off.</strong> Appena colleghi i due cavi fra la stessa
+tastiera e l'Atari, ogni nota che suoni viene prodotta due volte: una dalla
+tastiera stessa e una dall'eco che le rimanda il sequencer. Si sente come un
+ispessimento sgradevole, e spreca metà della polifonia. La cura è nel menu
+della tastiera, non nel programma: si chiama <em>Local Control</em> o
+<em>Local</em>, e va messa su <strong>Off</strong>. Da quel momento la tastiera
+non suona più da sola: suona quello che le arriva dal MIDI IN, cioè quello che
+le manda l'Atari.</p>
+</div>
+
+<h3>Più di uno strumento</h3>
+<p>L'Atari ha un solo MIDI OUT, ma i canali MIDI sono sedici e ogni traccia di
+MIDITRAK ne ha uno suo. Per pilotare due o tre strumenti con lo stesso cavo si
+usa il <strong>THRU</strong>: il primo strumento ripete sul proprio MIDI THRU
+tutto quello che gli arriva nel MIDI IN, e da lì si va nel MIDI IN del secondo.
+Ogni strumento ascolta solo il proprio canale e ignora gli altri.</p>
+
+<p>Oltre il terzo o quarto anello la catena comincia a sbavare, perché ogni
+THRU aggiunge un pelo di ritardo e deforma un po' il segnale. Se ti servono più
+strumenti di così, la soluzione dell'epoca è una scatola THRU che sdoppia in
+parallelo invece che in serie.</p>
+
+<div class="nota">
+<p><strong>Una stranezza dell'Atari.</strong> Sul connettore MIDI OUT dell'ST i
+pin 1 e 3, che nello standard MIDI non si usano, portano il segnale di THRU.
+Con un cavo cablato apposta si ricava un THRU dal computer senza occupare
+niente. È una cosa che quasi nessun cavo commerciale sfrutta: se non hai un
+cavo fatto così, ignora questo paragrafo.</p>
+</div>
+
+<h3>Le altre periferiche</h3>
+<ul>
+  <li><strong>Il monitor.</strong> Deve dare almeno 640 punti di larghezza: il
+    monocromatico ad alta risoluzione è il migliore, perché la griglia delle
+    tracce ci sta tutta e il testo è nitido. Un monitor a colori in media
+    risoluzione va bene lo stesso.</li>
+  <li><strong>Il disco.</strong> Un floppy basta: il programma è un file solo e
+    non ha bisogno di nient'altro. Le canzoni e i campioni stanno dove vuoi.</li>
+  <li><strong>L'uscita audio.</strong> È quella del monitor o della presa
+    audio: da lì escono i campioni. Il MIDI non passa di qui — il MIDI è solo
+    una serie di istruzioni, il suono lo fa lo strumento all'altro capo.</li>
+  <li><strong>Il campionatore.</strong> Va sulla porta cartuccia, e serve solo
+    se vuoi registrare suoni tuoi su un ST o su uno STE. Sul Falcon non
+    serve: l'ingresso è dentro la macchina. Vedi il capitolo 9, che comincia
+    con una verità scomoda.</li>
+</ul>
+
+<h2 id="avvio"><span class="n">03</span>Il primo avvio</h2>
+
+<ol class="passi">
+  <li>Copia <code>MIDITRAK.PRG</code> dove ti pare: non cerca nessun altro
+    file, non ha un <code>.RSC</code>, non scrive niente dove non glielo
+    chiedi.</li>
+  <li>Metti lo schermo in media o alta risoluzione.</li>
+  <li>Doppio clic. Il programma chiede a GEMDOS tutta la memoria libera meno un
+    margine, e da quel momento non ne chiede più: tutto quello che farai —
+    tracce, eventi, campioni, appunti del copia-incolla — esce da lì.</li>
+</ol>
+
+<p>Se parte e si chiude subito con un avviso di memoria insufficiente, hai meno
+di 48 KB liberi: chiudi gli accessori da scrivania e gli AUTO che non ti
+servono.</p>
+
+<h2 id="demo"><span class="n">04</span>La demo: premi D</h2>
+
+<p>Un sequencer MIDI, appena avviato, è muto. Non è un guasto: manda note
+sulla presa MIDI, e se all'altro capo non c'è uno strumento non c'è niente da
+sentire. Per non lasciarti davanti a un cursore che scorre nel silenzio, il
+programma si porta dietro un brano dimostrativo.</p>
+
+<ol class="passi">
+  <li>Premi <kbd>D</kbd>, oppure scegli <em>File → Brano dimostrativo</em>.</li>
+  <li>Leggi l'avviso e premi <kbd>Invio</kbd>.</li>
+  <li>Premi la <kbd>barra spaziatrice</kbd>.</li>
+</ol>
+
+<figure>
+  <img src="img/demo-avviso.png" width="640" height="400"
+       alt="Lo schermo di MIDITRAK ST dopo aver premuto D: le quattro tracce
+            Batteria, Basso, Accordi e Melodia sono cariche e al centro c'è
+            l'avviso che dice di premere la barra spaziatrice.">
+  <figcaption>Dopo <kbd>D</kbd>: otto battute già in memoria e l'avviso che
+    dice come farle partire.</figcaption>
+</figure>
+
+<p>Sono otto battute in La minore a 112 battiti al minuto, con il loop già
+acceso: arrivate in fondo, ricominciano. Quattro tracce, e la differenza fra
+loro è la cosa importante da capire di questo programma.</p>
+
+<div class="scorre"><table>
+  <tr><th>Traccia</th><th>Esce da</th><th>Si sente se…</th></tr>
+  <tr><td>01 Batteria</td><td>CAMPION</td>
+      <td><strong>sempre</strong>: suona dall'altoparlante dell'Atari, anche
+          se non hai collegato niente</td></tr>
+  <tr><td>02 Basso</td><td>MIDI canale 1</td>
+      <td>c'è uno strumento sulla presa MIDI OUT</td></tr>
+  <tr><td>03 Accordi</td><td>MIDI canale 2</td>
+      <td>lo strumento è in modo multitimbrico, o ne hai un secondo</td></tr>
+  <tr><td>04 Melodia</td><td>MIDI canale 3</td>
+      <td>come sopra</td></tr>
+</table></div>
+
+<figure>
+  <img src="img/demo-suona.png" width="640" height="400"
+       alt="MIDITRAK ST mentre suona il brano dimostrativo: la riga di stato
+            segna la posizione 002.4.60, 112.0 BPM, PLAY LOOP.">
+  <figcaption>Mentre suona: la posizione avanza, lo stato dice PLAY LOOP.</figcaption>
+</figure>
+
+<p>Quindi la demo è anche la risposta più rapida a due domande che vengono
+prima di tutto il resto. <strong>Se senti la batteria</strong>, l'audio della
+macchina funziona e il programma gira. <strong>Se lo strumento attaccato
+suona basso, accordi e melodia</strong>, funziona anche il cavo MIDI, e puoi
+saltare il capitolo sui guai.</p>
+
+<div class="nota">
+<p><strong>I quattro suoni non sono file.</strong> Cassa, rullante,
+charleston e battito di mani non stanno su disco: il programma se li calcola
+quando premi <kbd>D</kbd>, e li calcola alla frequenza giusta per la macchina
+su cui sta girando — 4800 volte al secondo su un ST, 6258 su uno STE, 8195 su
+un Falcon. Occupano 5,3 KB in tutto, campioni e note comprese: sullo schermo
+vedi la memoria libera scendere di 6 K. Per questo non trovi nessun
+<code>.WAV</code> accanto al programma, e per questo la demo funziona anche
+da un floppy protetto in scrittura.</p>
+</div>
+
+<p>La demo prende il posto di quello che hai in memoria. Se stavi lavorando a
+un brano non salvato, il programma te lo chiede prima.</p>
+
+<h2 id="schermo"><span class="n">05</span>Lo schermo</h2>
+
+<figure>
+  <img src="img/tracce.png" width="640" height="400"
+       alt="La vista tracce di MIDITRAK ST: barra dei menu, riga di stato con
+            posizione, tempo, metro e memoria libera, e sotto la griglia delle
+            32 tracce.">
+  <figcaption>La vista tracce, su un ST da 512 KB in alta risoluzione.</figcaption>
+</figure>
+
+<h3>La riga di stato</h3>
+<p>Sotto il titolo della finestra c'è una riga sola, e dice tutto quello che
+serve sapere mentre si lavora.</p>
+
+<div class="scorre"><table>
+  <tr><th>Campo</th><th>Esempio</th><th>Che cos'è</th></tr>
+  <tr><td>Posizione</td><td class="num">001.1.00</td>
+      <td>Battuta, movimento, tick. I tick sono 96 per quarto</td></tr>
+  <tr><td>Tempo</td><td class="num">120.0 BPM</td>
+      <td>Si cambia con <kbd>+</kbd> e <kbd>−</kbd>, o con <kbd>F6</kbd></td></tr>
+  <tr><td>Metro</td><td class="num">4/4</td><td>Si cambia dal menu Opzioni</td></tr>
+  <tr><td>Stato</td><td>STOP</td><td>STOP, PLAY oppure REC</td></tr>
+  <tr><td>Memoria</td><td>LIBERI 289K</td>
+      <td>Quanta ne resta nell'arena. Cala man mano che registri</td></tr>
+</table></div>
+
+<h3>Le colonne della griglia</h3>
+<div class="scorre"><table>
+  <tr><th>Colonna</th><th>Che cos'è</th></tr>
+  <tr><td>TR</td><td>Numero di traccia, da 00 a 31. La 00 è la MASTER: tiene il
+      tempo e il metro, non le note</td></tr>
+  <tr><td>CN</td><td>Canale MIDI, da 1 a 16</td></tr>
+  <tr><td>NOME</td><td>Nove caratteri, si cambia con <kbd>F5</kbd> o dal menu
+      Traccia</td></tr>
+  <tr><td>EVENTI</td><td>Quanti eventi contiene</td></tr>
+  <tr><td>M</td><td>Mute: la traccia c'è ma non suona</td></tr>
+  <tr><td>S</td><td>Solo: se almeno una traccia è in solo, tutte le altre
+      tacciono</td></tr>
+  <tr><td>USCITA</td><td>MIDI oppure SMPL: dove va a finire quello che la
+      traccia suona</td></tr>
+  <tr><td>TRASP</td><td>Trasposizione in semitoni, da −64 a 63. Non tocca gli
+      eventi: li sposta mentre suonano</td></tr>
+  <tr><td>VEL</td><td>Scala della velocity: 64 vuol dire «come registrata»</td></tr>
+</table></div>
+
+<h2 id="viste"><span class="n">06</span>Le due viste</h2>
+
+<p>Il <kbd>Tab</kbd> passa dalla vista tracce alla vista eventi e torna
+indietro. La vista tracce è la pianta della canzone; la vista eventi è il
+microscopio sulla traccia selezionata.</p>
+
+<figure>
+  <img src="img/eventi.png" width="640" height="400"
+       alt="La vista eventi: un elenco di eventi della traccia selezionata, con
+            posizione, tipo, valori e durata.">
+  <figcaption>La vista eventi. Ogni riga è un evento: posizione, tipo, i due
+    valori e la durata.</figcaption>
+</figure>
+
+<p>Non c'è un <em>piano roll</em> grafico, ed è una scelta: una griglia disegnata
+vorrebbe una bitmap di lavoro e il ridisegno continuo, cioè decine di KB e tempo
+di CPU che su un 8 MHz servono a far andare avanti la musica. L'editor è
+numerico, e su quello che conta — la posizione esatta e la durata esatta — è più
+preciso di qualunque griglia.</p>
+
+<h2 id="tasti"><span class="n">07</span>I tasti</h2>
+
+<h3>Trasporto</h3>
+<div class="scorre"><table>
+  <tr><th>Tasto</th><th>Che cosa fa</th></tr>
+  <tr><td><kbd>Spazio</kbd></td><td>Parte e si ferma</td></tr>
+  <tr><td><kbd>Invio</kbd></td><td>Torna al localizzatore sinistro</td></tr>
+  <tr><td><kbd>R</kbd></td><td>Registra sulla traccia selezionata</td></tr>
+  <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Tempo, un BPM alla volta</td></tr>
+  <tr><td><kbd>C</kbd></td><td>Accende e spegne il metronomo</td></tr>
+  <tr><td><kbd>L</kbd></td><td>Accende e spegne il loop</td></tr>
+  <tr><td><kbd>D</kbd></td><td>Carica il brano dimostrativo (capitolo 4)</td></tr>
+</table></div>
+
+<h3>Muoversi</h3>
+<div class="scorre"><table>
+  <tr><th>Tasto</th><th>Che cosa fa</th></tr>
+  <tr><td><kbd>Tab</kbd></td><td>Cambia vista</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Sceglie la traccia</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Nella vista tracce: una battuta
+      avanti o indietro. Nella vista eventi: un evento</td></tr>
+</table></div>
+
+<h3>Lavorare sugli eventi</h3>
+<div class="scorre"><table>
+  <tr><th>Tasto</th><th>Che cosa fa</th></tr>
+  <tr><td><kbd>I</kbd> <kbd>Ins</kbd></td><td>Inserisce un evento</td></tr>
+  <tr><td><kbd>E</kbd></td><td>Modifica l'evento sotto il cursore</td></tr>
+  <tr><td><kbd>Backspace</kbd> <kbd>Canc</kbd></td><td>Toglie l'evento</td></tr>
+  <tr><td><kbd>M</kbd></td><td>Mute della traccia</td></tr>
+  <tr><td><kbd>S</kbd></td><td>Solo della traccia</td></tr>
+</table></div>
+
+<h3>I tasti funzione</h3>
+<div class="scorre"><table>
+  <tr><th>Tasto</th><th>Apre</th></tr>
+  <tr><td><kbd>F1</kbd></td><td>Vista tracce</td></tr>
+  <tr><td><kbd>F2</kbd></td><td>Vista eventi</td></tr>
+  <tr><td><kbd>F3</kbd></td><td>Quantizza</td></tr>
+  <tr><td><kbd>F4</kbd></td><td>Trasponi</td></tr>
+  <tr><td><kbd>F5</kbd></td><td>Parametri della traccia</td></tr>
+  <tr><td><kbd>F6</kbd></td><td>Tempo</td></tr>
+  <tr><td><kbd>F7</kbd></td><td>Localizzatori e loop</td></tr>
+  <tr><td><kbd>F8</kbd></td><td>Carica un WAV in uno slot</td></tr>
+  <tr><td><kbd>F9</kbd></td><td>Registra audio dal campionatore</td></tr>
+  <tr><td><kbd>F10</kbd></td><td>Pannello della memoria</td></tr>
+</table></div>
+
+<div class="nota">
+<p><strong>I localizzatori sono l'intervallo di lavoro.</strong> Il
+localizzatore sinistro e quello destro non servono solo al loop: sono
+l'intervallo su cui agiscono quantizzazione, trasposizione, velocity, durata e
+cancellazione. Prima si decide da dove a dove, poi si agisce.</p>
+</div>
+
+<h2 id="registrare"><span class="n">08</span>Registrare dalla tastiera</h2>
+
+<ol class="passi">
+  <li>Collega i due cavi come nel capitolo 2 e metti la tastiera in
+    <strong>Local Off</strong>.</li>
+  <li>Scegli la traccia con <kbd>↑</kbd> e <kbd>↓</kbd>. Non usare la 00, che è
+    la MASTER.</li>
+  <li><kbd>F5</kbd> e metti il canale MIDI della traccia uguale a quello su cui
+    riceve lo strumento che deve suonarla.</li>
+  <li>Suona qualche nota: deve sentirsi, passando per il sequencer. Se non si
+    sente, il problema è nei cavi o nel canale, e va risolto adesso.</li>
+  <li><kbd>C</kbd> per il metronomo, <kbd>+</kbd> e <kbd>−</kbd> per il tempo.</li>
+  <li><kbd>R</kbd>. Lo stato passa a REC e il clock parte.</li>
+  <li>Suona. Le note compaiono nel contatore EVENTI mentre arrivano.</li>
+  <li><kbd>Spazio</kbd> per fermarti, <kbd>Invio</kbd> per tornare all'inizio,
+    <kbd>Spazio</kbd> per riascoltare.</li>
+</ol>
+
+<p>La durata di ogni nota la decide il momento in cui la lasci: il programma
+tiene aperte fino a 32 note premute insieme e chiude ciascuna quando arriva il
+suo note-off. Vengono registrati anche i controller, il pitch bend, la
+pressione e i program change; i messaggi di sistema in tempo reale vengono
+ignorati, come è giusto.</p>
+
+<h3>Quantizzare</h3>
+<p><kbd>F3</kbd> apre la quantizzazione. La griglia è in tick, 96 per quarto:
+96 è il quarto, 48 l'ottavo, 24 il sedicesimo, 32 la terzina di ottavi. La
+<em>forza</em> è la parte di strada che ogni nota percorre verso la griglia:
+100 la incolla, 50 la avvicina a metà. Il 50 di solito suona più umano del 100,
+perché toglie gli errori grossi e lascia il respiro.</p>
+
+<h2 id="campioni"><span class="n">09</span>I campioni</h2>
+
+<p>Otto slot. Ogni slot tiene un campione a 8 bit caricato da un file WAV, e il
+programma lo riconverte alla frequenza che la macchina sa suonare.</p>
+
+<ol class="passi">
+  <li><kbd>F8</kbd> e scegli il file WAV. Vanno bene 8 e 16 bit, mono e stereo:
+    viene ridotto a 8 bit mono.</li>
+  <li>Dal menu Campioni, <em>Mappa</em>, decidi quale nota fa partire quale
+    slot. La mappa di partenza è percussiva: do2 è lo slot 0, e si sale.</li>
+  <li><kbd>F5</kbd> sulla traccia e metti l'uscita su <strong>SMPL</strong>
+    invece che su MIDI.</li>
+  <li>Da quel momento le note di quella traccia non escono dal MIDI: fanno
+    partire i campioni.</li>
+</ol>
+
+<h3>Che cosa cambia da macchina a macchina</h3>
+<div class="scorre"><table>
+  <tr><th></th><th>ST</th><th>STE / Mega STE</th><th>Falcon</th></tr>
+  <tr><td>Come suona</td><td>YM2149</td><td>DMA 8 bit</td><td>DMA 8 bit</td></tr>
+  <tr><td>Frequenza</td><td class="num">4800 Hz</td><td class="num">6258 Hz</td>
+      <td class="num">8195 Hz</td></tr>
+  <tr><td>Voci insieme</td><td class="num">2</td><td class="num">4</td>
+      <td class="num">4</td></tr>
+  <tr><td>Qualità</td><td>circa 5 bit</td><td>8 bit veri</td><td>8 bit veri</td></tr>
+</table></div>
+
+<p>Sull'ST non c'è né DMA né convertitore: ci sono tre registri di volume a 4
+bit, e il campione si suona scrivendoci dentro a frequenza audio. Scrivendo su
+tutti e tre e scegliendo ogni volta la terna migliore si sommano tre
+convertitori logaritmici e si arriva a circa cinque bit effettivi invece di
+quattro. È il trucco dei <em>digi-drum</em>, ed è il motivo per cui su ST le
+voci sono due e non quattro: ogni campione costa un interrupt, e gli interrupt
+sono tempo tolto a tutto il resto.</p>
+
+<h2 id="audio"><span class="n">10</span>Registrare l'audio</h2>
+
+<div class="nota">
+<p><strong>Da leggere prima di provare.</strong> L'Atari ST non ha un ingresso
+audio. Nemmeno lo STE. Lo YM2149 e il DMA dello STE sanno soltanto suonare: non
+c'è niente, da nessuna parte sulla macchina, che converta un suono in numeri.
+Non è una limitazione del programma, è il ferro. Il Falcon invece l'ingresso
+ce l'ha, ed è l'unico dei tre.</p>
+</div>
+
+<h3>Su ST e STE: serve un campionatore a cartuccia</h3>
+
+<p>Un <strong>campionatore a 8 bit sulla porta cartuccia</strong> — ST Replay,
+Master Sound, ProSound e simili. Sono scatolette dell'epoca che contengono il
+convertitore: leggendo un byte dallo spazio della cartuccia si ottiene il
+valore corrente dell'ingresso. L'indirizzo e la polarità cambiano da marca a
+marca, e per questo sono configurabili dal menu Campioni, voce <em>Porta
+campionatore</em>.</p>
+
+<p>Non c'è modo di <em>accorgersi</em> che la cartuccia è collegata: non ha
+registri di identificazione, e una lettura da uno spazio vuoto restituisce
+valori casuali oppure sempre lo stesso. Per questo il pannello mostra un
+misuratore di livello: è lui a dirti se sta arrivando segnale vero o se stai
+registrando rumore.</p>
+
+<h3>Sul Falcon: c'è già tutto</h3>
+
+<p>Il Falcon ha un CODEC a 16 bit, e il programma lo usa. Non serve comprare
+niente: si collega la sorgente all'ingresso audio della macchina e si
+registra.</p>
+
+<p>Dentro funziona in un modo completamente diverso. Su ST è l'interrupt dei
+campioni che legge un byte alla volta dalla cartuccia; sul Falcon a catturare
+è il DMA, che riempie da solo un buffer circolare da mezzo secondo mentre la
+CPU fa altro, e il programma lo svuota dieci volte al secondo convertendo in
+8 bit mono. Dei sedici bit si tiene il canale sinistro e si <strong>arrotonda
+invece di troncare</strong>: il byte basso dice da che parte sta il campione
+fra i due valori a 8 bit vicini. Non diventa un campione a 16 bit — gli slot
+sono a 8 bit per costruzione — ma è mezzo bit di rumore in meno, e non costa
+niente.</p>
+
+<div class="nota">
+<p><strong>Sul Falcon non si registra mentre i campioni suonano.</strong> Il
+DMA è uno solo e il registro che decide il formato pure: non si può suonare in
+8 bit mono e registrare in 16 bit stereo nello stesso momento. Quando parte la
+registrazione la riproduzione si ferma, e allo stop torna da sola com'era. Su
+ST e STE il problema non si pone, perché la porta cartuccia con l'uscita audio
+non c'entra niente.</p>
+</div>
+
+<h3>Come si fa</h3>
+
+<ol class="passi">
+  <li>Collega la sorgente: all'ingresso audio sul Falcon, al campionatore sulla
+    porta cartuccia sulle altre macchine (a macchina spenta).</li>
+  <li>Su ST e STE, dal menu Campioni controlla che la porta sia quella giusta
+    per la tua marca di campionatore.</li>
+  <li><kbd>F9</kbd> apre la registrazione. Scegli lo slot di destinazione, la
+    durata massima in KB e la soglia: con la soglia a zero parte subito,
+    altrimenti aspetta che il segnale la superi.</li>
+  <li>Il misuratore di livello ti dice se stai entrando troppo piano o troppo
+    forte. <kbd>Spazio</kbd> o <kbd>Invio</kbd> ferma, <kbd>Esc</kbd>
+    annulla.</li>
+  <li>Si ferma anche da solo quando la memoria che gli hai dato è
+    esaurita.</li>
+  <li>Il silenzio davanti e dietro viene tagliato, e quello che resta finisce
+    nello slot che hai scelto, pronto da suonare.</li>
+</ol>
+
+<p>Il buffer registrato non viene copiato nello slot: gli viene
+<strong>consegnato</strong>. Su una macchina da 512 KB una copia da 100 KB non
+costerebbe solo tempo, vorrebbe il doppio della memoria per un istante.</p>
+
+<h2 id="file"><span class="n">11</span>I file</h2>
+
+<div class="scorre"><table>
+  <tr><th>Formato</th><th>A che serve</th></tr>
+  <tr><td><code>.MTS</code></td><td>Il formato nativo: tracce, eventi,
+      parametri, nomi, loop. I campioni no: ne annota il nome, ma
+      dopo aver aperto un brano vanno ricaricati a mano con <kbd>F8</kbd></td></tr>
+  <tr><td>MIDI (SMF)</td><td>Importa ed esporta formato 0 e formato 1. È il
+      ponte verso qualunque altro sequencer, di ieri e di oggi</td></tr>
+  <tr><td><code>.WAV</code></td><td>In ingresso per i campioni, in uscita per
+      quello che hai registrato</td></tr>
+</table></div>
+
+<p>Dell'SMF, un avvertimento onesto: i messaggi SysEx vengono saltati in
+importazione e non vengono esportati, e la divisione SMPTE viene rifiutata con
+un messaggio chiaro invece di essere ignorata in silenzio.</p>
+
+<h2 id="guai"><span class="n">12</span>Se qualcosa non va</h2>
+
+<h3>Suono la tastiera e non si sente niente</h3>
+<ul>
+  <li>Controlla il verso dei cavi: OUT della tastiera nell'IN dell'Atari, OUT
+    dell'Atari nell'IN dello strumento. Due cavi, due versi.</li>
+  <li>Controlla il canale: quello della traccia (<kbd>F5</kbd>) e quello su cui
+    riceve lo strumento devono essere lo stesso, oppure lo strumento dev'essere
+    in modo omni.</li>
+  <li>Se hai messo Local Off e non hai collegato il cavo di ritorno, la
+    tastiera è muta per costruzione: rimetti Local On o collega il cavo.</li>
+</ul>
+
+<h3>Ogni nota si sente doppia</h3>
+<p>È il Local Control acceso insieme al cavo di ritorno: vedi il riquadro nel
+capitolo 2.</p>
+
+<h3>Memoria insufficiente all'avvio</h3>
+<p>Servono almeno 48 KB liberi. Gli accessori da scrivania e i programmi nella
+cartella AUTO se li prendono prima che tu arrivi. <kbd>F10</kbd> mostra quanta
+memoria c'è e quanta ne stanno usando i campioni.</p>
+
+<h3>Il programma avvisa sulla risoluzione</h3>
+<p>Sei in bassa risoluzione, 320 punti. Parte lo stesso ma la griglia delle
+tracce non ci sta in larghezza: passa a media o alta.</p>
+
+<h3>I campioni non si sentono</h3>
+<ul>
+  <li>Prima di tutto il resto: premi <kbd>D</kbd> e poi la
+    <kbd>barra spaziatrice</kbd>. Se la batteria della demo si sente, l'audio
+    della macchina funziona e il problema è nel tuo brano; se non si sente
+    nemmeno quella, il problema è nella macchina o nel volume.</li>
+  <li>Controlla che la traccia abbia l'uscita su SMPL e non su MIDI.</li>
+  <li>Controlla che la nota che stai suonando sia mappata su uno slot, e che
+    nello slot ci sia davvero qualcosa.</li>
+  <li>Controlla il volume dell'uscita audio: il MIDI e i campioni escono da due
+    strade diverse, e il volume di una non dice niente dell'altra.</li>
+</ul>
+
+<h2 id="costi"><span class="n">13</span>Quanto costa alla macchina</h2>
+
+<p>Un sequencer su un 68000 a 8 MHz spende il suo tempo in tre posti, e vale la
+pena sapere quanto. Questi numeri sono misurati su macchine emulate, contando
+quanti giri fa il primo piano con e senza ciascun carico.</p>
+
+<div class="scorre"><table>
+  <tr><th>Carico</th><th>ST</th><th>STE</th><th>Falcon</th></tr>
+  <tr><td>Clock del sequencer, fermo</td><td class="num">16%</td>
+      <td class="num">17%</td><td class="num">1%</td></tr>
+  <tr><td>Sequencer che suona</td><td class="num">25%</td>
+      <td class="num">25%</td><td class="num">4%</td></tr>
+  <tr><td>Campioni a riposo</td><td class="num">0%</td>
+      <td class="num">1%</td><td class="num">1%</td></tr>
+  <tr><td>Campioni che suonano</td><td class="num">53%</td>
+      <td class="num">59%</td><td class="num">8%</td></tr>
+</table></div>
+
+<p>Due cose da leggere in questa tabella. La prima: quando non c'è niente da
+suonare i campioni non costano niente, perché l'interrupt si spegne da solo —
+e per un sequencer MIDI «niente da suonare» è quasi sempre. La seconda: mentre
+un colpo di batteria sta suonando, su un ST resta meno della metà della
+macchina per tutto il resto, e si vede, perché il ridisegno rallenta. Non è un
+difetto da correggere: è quanto costa un convertitore fatto di tre registri di
+volume.</p>
+
+<figure>
+  <img src="img/memoria.png" width="640" height="400"
+       alt="Il pannello della memoria: arena totale, memoria usata, memoria
+            occupata dai campioni, blocco libero più grande e tipo di macchina.">
+  <figcaption>Il pannello della memoria, <kbd>F10</kbd>. Dice anche che
+    macchina ha riconosciuto e con quale motore sta suonando.</figcaption>
+</figure>
+
+<p class="piede">MIDITRAK ST 0.9 — guida d'uso. Le schermate sono riprese da un
+Atari ST da 512 KB in alta risoluzione; i numeri di costo da ST, STE e Falcon
+emulati con Hatari ed EmuTOS.</p>
+
+</main>

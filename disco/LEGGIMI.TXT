@@ -1,0 +1,53 @@
+MIDITRAK ST 0.9  -  sequencer MIDI multitraccia con campioni
+=========================================================
+
+PER COMINCIARE
+--------------
+Doppio clic su MIDITRAK.PRG.
+Poi premi  D  (brano dimostrativo) e la barra spaziatrice.
+
+Partono otto battute in La minore a 112 battiti.
+La batteria esce dall'altoparlante della macchina;
+basso, accordi e melodia escono dalla presa MIDI,
+sui canali 1, 2 e 3. Se non hai niente attaccato
+senti comunque la batteria: il programma non e' muto.
+
+I quattro suoni di batteria non sono file: il
+programma se li calcola, alla frequenza del suono
+di QUESTA macchina. Per questo il disco contiene un
+file solo e funziona anche protetto in scrittura.
+
+I TASTI CHE CONTANO
+-------------------
+  D              carica il brano dimostrativo
+  barra spazio   suona / ferma
+  Invio          torna a battuta 1
+  R              registra
+  Tab            passa dalle tracce agli eventi
+  frecce         ti muovi
+  F10            quanta memoria e' rimasta
+  Help           l'elenco completo dei tasti
+
+CHE MACCHINA SERVE
+------------------
+Uno ST da 512 KB con TOS 1.0 basta e avanza.
+Monitor monocromatico o a colori, non importa.
+Su STE e Falcon i campioni passano dal DMA, quindi
+quattro voci invece di due e suono piu' pulito.
+
+COSA C'E' SU QUESTO DISCO
+-------------------------
+  MIDITRAK.PRG   il programma (un file solo)
+  TEST8.WAV      un campione da caricare per provare
+                 (Campioni / Carica WAV...)
+  LEGGIMI.TXT    questo
+
+Con 720 KB di disco e 58 KB di programma restano
+circa 650 KB liberi: lo spazio per le tue canzoni.
+
+LA GUIDA
+--------
+La guida completa sta nella pagina del progetto,
+anche in PDF da stampare.
+
+  https://github.com/fabionet/STMidiTracker

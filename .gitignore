@@ -1,0 +1,7 @@
+# Prodotti della compilazione: si rifanno con "make". Nel repository sta il
+# sorgente; i binari e le immagini del dischetto viaggiano come allegati
+# della release, dove hanno una versione e una somma di controllo.
+/build/
+/dist/
+*.o
+*.map
