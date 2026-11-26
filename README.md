@@ -860,6 +860,50 @@ Costruisce il brano e lo rende in due WAV, uno con la frequenza e le voci
 dello STE e uno con quelle dello ST. `dist/demowav` accetta percorso,
 frequenza e numero di voci, per provare altre combinazioni.
 
+### Sentire anche le tracce MIDI, con l'emulatore
+
+I campioni escono dall'emulatore come suono; basso, accordi e melodia escono
+come **byte MIDI**, e senza uno strumento attaccato non si sentono. Sul PC lo
+strumento si può mettere, e allora la demo si sente tutta.
+
+```bash
+mkfifo /tmp/midififo
+tools/midibridge.py /tmp/midififo TiMidity &
+timidity -iA -s 44100 &                       # con il soundfont GM
+hatari ... --midi-out /tmp/midififo --midi-in /tmp/midiin
+```
+
+Il pezzo che manca, fra Hatari e un sintetizzatore, è che **Hatari su Linux
+sa scrivere il MIDI solo dentro un file**: `--midi-out` vuole un nome di
+file e ci versa i byte crudi. I sintetizzatori invece parlano la lingua del
+sequencer di ALSA. La ricetta che si trova in giro è caricare il modulo
+`snd-virmidi`, che crea un `/dev/snd/midiCxDy` su cui Hatari può scrivere —
+funziona, ma vuole i permessi di amministratore, e per sentire una canzone
+non è il caso.
+
+`tools/midibridge.py` fa lo stesso lavoro **in spazio utente**: apre una
+porta del sequencer come qualunque programma musicale, legge i byte dal fifo
+e li consegna. La conversione da byte a eventi la fa `snd_midi_event_*` di
+libasound, che è la parte da non riscrivere: conosce già il *running status*
+e non si perde se in mezzo passa un byte di sistema — cioè i due casi in cui
+un parser fatto in casa sbaglia.
+
+Due trappole, trovate mettendolo in piedi:
+
+- `--midi-out` **da solo** non basta: Hatari prova ad aprire anche un
+  ingresso, non lo trova e spegne tutto il MIDI, uscita compresa. Serve un
+  `--midi-in` qualsiasi, anche un fifo che non scrive nessuno.
+- il fifo il ponte lo apre in **lettura e scrittura**: aperto in sola
+  lettura, la `open` resterebbe ferma finché non arriva uno scrittore, e
+  alla chiusura dell'emulatore arriverebbe la fine del file. Così invece il
+  ponte sopravvive a un riavvio di Hatari.
+
+Provato: `aseqdump` all'altro capo legge le note giuste, e registrando
+l'uscita audio del PC mentre la demo suona si trovano **97 note su tre
+canali** (27 basso, 42 accordi, 28 melodia, 97 spegnimenti: nessuna rimasta
+accesa) con i program change 33, 4 e 81, sopra la batteria che arriva
+dall'Atari.
+
 ### Il dischetto da 720 KB
 
 ```bash
@@ -1121,6 +1165,7 @@ iniziale. Alla fine il silenzio in testa e in coda viene tagliato con una
 | `tools/demowav.c` | 79 | rende il brano dimostrativo in un WAV, sul PC |
 | `tools/wavstat.py` | 139 | misura il suono registrato: ampiezza, durata, nota |
 | `tools/mkwav.py` | 29 | genera il campione WAV che usa il banco |
+| `tools/midibridge.py` | 140 | porta il MIDI dell'Atari emulato in un sintetizzatore del PC, senza root |
 | `tools/mkfloppy.py` | 300 | **costruisce il dischetto**: FAT12, settore di avvio Atari, `.ST` e `.MSA` |
 | `disco/LEGGIMI.TXT` | 53 | il leggimi che sta sul dischetto, ASCII a 7 bit e CR+LF |
 | `guida/index.html` | — | la guida d'uso illustrata, con lo schema dei collegamenti |
